@@ -22,7 +22,7 @@ export class Body {
       const mesh = new THREE.Mesh(g, makeMaterial(d.system, new THREE.Color(sys.color)));
       const center = g.boundingBox.getCenter(new THREE.Vector3());
       const part = { ...d, mesh, center, color: sys.color, offset: explodeOffset(d, center), focus: 0, dim: 0 };
-      mesh.userData.part = part; mesh.frustumCulled = d.system !== 'peau';
+      mesh.userData.part = part; mesh.renderOrder = mesh.material.userData.order; mesh.frustumCulled = d.system !== 'peau';
       this.root.add(mesh); return part;
     });
     this.byId = new Map(this.parts.map((p) => [p.id, p]));
