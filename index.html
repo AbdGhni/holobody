@@ -11,6 +11,18 @@
 <body>
   <canvas id="view" tabindex="0" aria-label="Corps humain holographique en 3D. Glisser pour tourner, molette pour zoomer, cliquer sur un organe pour le sélectionner."></canvas>
   <header id="brand"><h1>HoloBody</h1><p id="source">Organes factices</p></header>
+  <canvas id="hands" aria-hidden="true"></canvas>
+  <section id="gesture" aria-live="polite">
+    <p id="gesture-now"></p>
+    <ul id="gesture-help">
+      <li data-mode="rotate"><b>Pincer</b> et déplacer pour tourner</li>
+      <li data-mode="spread"><b>Écarter les mains</b> ouvertes pour éclater</li>
+      <li data-mode="point"><b>Pointer</b> un organe pour le sélectionner</li>
+      <li data-mode="zoom"><b>Pincer des deux mains</b> pour zoomer</li>
+    </ul>
+    <button id="btn-camera" aria-pressed="false">Piloter à la main</button>
+    <p id="camera-note">L'image de la caméra reste dans votre navigateur.</p>
+  </section>
   <p id="disclaimer">Démo, pas un outil de diagnostic</p>
   <nav id="tools" aria-label="Commandes">
     <button id="btn-explode" aria-pressed="false">Éclater</button>

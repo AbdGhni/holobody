@@ -25,3 +25,13 @@ button { font: inherit; font-size: 15px; font-weight: 520; color: var(--ice); ba
 button:hover { border-color: var(--beam); }
 button[aria-pressed="true"] { background: var(--beam); color: var(--void); border-color: var(--beam); }
 :focus-visible { outline: 2px solid var(--beam); outline-offset: 2px; }
+#hands { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#gesture { position: fixed; left: 32px; bottom: 26px; width: 270px; display: grid; gap: 12px; justify-items: start; }
+#gesture-now { font-size: 17px; font-weight: 560; color: var(--beam); }
+#gesture-now:empty { display: none; }
+#gesture-help { list-style: none; padding: 0; display: grid; gap: 5px; font-size: 14px; line-height: 1.35; color: var(--dim); }
+#gesture-help b { font-weight: 600; color: var(--ice); }
+#gesture-help li { transition: color .15s; }
+#gesture-help li.on, #gesture-help li.on b { color: var(--beam); }
+#camera-note { font-size: 13px; color: var(--dim); line-height: 1.4; }
+#camera-note.error { color: #ffb08a; }

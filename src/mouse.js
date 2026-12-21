@@ -13,7 +13,7 @@ export function attachMouse(el, { rig, body, camera, onSelect = (p) => body.sele
   };
   el.addEventListener('pointerdown', (e) => {
     el.setPointerCapture(e.pointerId); pts.set(e.pointerId, e);
-    if (pts.size === 1) moved = 0; rig.held = true; rig.vel = 0; el.classList.add('dragging');
+    if (pts.size === 1) moved = 0; rig.held = rig.mouse = true; rig.vel = 0; el.classList.add('dragging');
   });
   el.addEventListener('pointermove', (e) => {
     const p = pts.get(e.pointerId);
@@ -29,7 +29,7 @@ export function attachMouse(el, { rig, body, camera, onSelect = (p) => body.sele
   const up = (e) => {
     if (!pts.delete(e.pointerId)) return;
     pinch = 0; if (pts.size) return;
-    rig.held = false; el.classList.remove('dragging');
+    rig.held = rig.mouse = false; el.classList.remove('dragging');
     if (e.type === 'pointerup' && moved < 6 && e.button === 0) onSelect(body.pick(toNdc(e), camera));
   };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);

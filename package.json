@@ -4,11 +4,14 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "setup": "node scripts/setup-mediapipe.mjs",
+    "predev": "npm run setup",
+    "prebuild": "npm run setup",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "shots": "node tests/shots.mjs",
-    "test": "node --test tests/unit/"
+    "test": "node --test tests/unit/*.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/martian-mono": "^5.3.1",
