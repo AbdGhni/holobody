@@ -1,0 +1,27 @@
+:root {
+  --void: #02070b;
+  --ice: #d9f6ff;
+  --beam: #62e6ff;
+  --dim: #7fa9b8;
+  --line: rgb(98 230 255 / .22);
+  --glass: rgb(4 16 24 / .72);
+  --accent: var(--beam);
+  --mono: "Martian Mono Variable", ui-monospace, monospace;
+  font-family: "Saira Variable", system-ui, sans-serif;
+  color: var(--ice);
+  background: var(--void);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+#view.dragging { cursor: grabbing; }
+#view.pointing { cursor: pointer; }
+#brand { position: fixed; top: 28px; left: 32px; pointer-events: none; }
+#brand h1 { font-size: 30px; font-weight: 640; letter-spacing: -.01em; line-height: 1; }
+#brand p { margin-top: 8px; font-size: 14px; color: var(--dim); max-width: 30ch; line-height: 1.4; }
+#disclaimer { position: fixed; bottom: 26px; left: 50%; translate: -50%; font-size: 14px; color: var(--ice); padding: 6px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--glass); white-space: nowrap; }
+#tools { position: fixed; top: 28px; right: 32px; display: flex; gap: 8px; }
+button { font: inherit; font-size: 15px; font-weight: 520; color: var(--ice); background: var(--glass); border: 1px solid var(--line); border-radius: 4px; padding: 9px 16px; cursor: pointer; transition: background .2s, border-color .2s; }
+button:hover { border-color: var(--beam); }
+button[aria-pressed="true"] { background: var(--beam); color: var(--void); border-color: var(--beam); }
+:focus-visible { outline: 2px solid var(--beam); outline-offset: 2px; }

@@ -1,0 +1,10 @@
+import { open } from './shot.mjs';
+const { browser, page, errors } = await open();
+const st = () => page.evaluate(() => { const { rig, body } = holobody; return { yaw: rig.goal.yaw, dist: rig.goal.dist, sel: body.selected?.id ?? null, ex: body.explode }; });
+await page.waitForTimeout(2500); const a = await st(); await page.screenshot({ path: 'tests/out/1-repos.png' });
+await page.mouse.move(720, 400); await page.mouse.down(); await page.mouse.move(860, 400, { steps: 6 }); await page.mouse.up();
+await page.mouse.wheel(0, -600); await page.waitForTimeout(1500); const b = await st(); await page.screenshot({ path: 'tests/out/1-tourne-zoom.png' });
+console.log('rotation', a.yaw !== b.yaw, 'zoom', b.dist < a.dist);
+await page.click('#btn-reset'); await page.waitForTimeout(2500); await page.click('#btn-explode'); await page.waitForTimeout(2500);
+console.log('éclaté', (await st()).ex); await page.screenshot({ path: 'tests/out/1-eclate.png' });
+console.log('erreurs', errors); await browser.close();

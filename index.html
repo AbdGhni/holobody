@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HoloBody</title>
+  <meta name="description" content="Un corps humain holographique en 3D, piloté à la main via la webcam. Démo, pas un outil de diagnostic.">
+  <meta name="theme-color" content="#02070b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2302070b'/%3E%3Ccircle cx='16' cy='9' r='4' fill='none' stroke='%2362e6ff' stroke-width='2'/%3E%3Cpath d='M9 27V19a7 7 0 0 1 14 0v8' fill='none' stroke='%2362e6ff' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+  <canvas id="view" tabindex="0" aria-label="Corps humain holographique en 3D. Glisser pour tourner, molette pour zoomer, cliquer sur un organe pour le sélectionner."></canvas>
+  <header id="brand"><h1>HoloBody</h1><p id="source">Organes factices</p></header>
+  <p id="disclaimer">Démo, pas un outil de diagnostic</p>
+  <nav id="tools" aria-label="Commandes">
+    <button id="btn-explode" aria-pressed="false">Éclater</button>
+    <button id="btn-reset">Recentrer</button>
+  </nav>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+# données et poids : jamais dans Git
+data/
+work/
+*.dcm
+*.nii
+*.nii.gz
+*.pth
+*.zip
+# copiés/téléchargés par scripts/setup-mediapipe.mjs
+public/mediapipe/
+tests/out/
+__pycache__/
+.venv/
