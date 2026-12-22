@@ -28,7 +28,7 @@ void main() {
   float ndv = abs(dot(n, v));
   float rim = pow(1.0 - ndv, uPower);
   float wrap = .5 + .5 * dot(n, normalize(vec3(-.35, .75, .55)));
-  vec3 hot = mix(uColor, vec3(1.0), .45);
+  vec3 hot = mix(uColor, vec3(1.0), .28);
   // relief discret + contour néon
   vec3 c = uColor * (uFill * (.25 + .75 * wrap * wrap)) + mix(uColor, hot, rim * rim) * rim * uRim;
   c += uColor * line(vLocal.y * 90.0, .06) * uLines * (.35 + rim);
@@ -37,11 +37,11 @@ void main() {
   float beam = exp(-d * d * 26000.0) + .22 * exp(-abs(d) * 16.0) * step(d, 0.0);
   c += (hot * .75 + .1) * beam * (.35 + rim) * (1.0 - uDim * .8);
   // front d'assemblage au démarrage
-  c += vec3(.55, .93, 1.0) * exp(-edge * 34.0) * 1.6;
+  c += vec3(.55, .93, 1.0) * exp(-edge * 34.0) * .7;
   // respiration lumineuse
   c *= 1.0 + .035 * sin(uTime * 2.1 + vY * 9.0);
   float pulse = .85 + .15 * sin(uTime * 3.2);
-  c *= 1.0 + uFocus * .9 * pulse; c += uColor * uFocus * (.1 + .3 * rim);
+  c *= 1.0 + uFocus * .5 * pulse; c += uColor * uFocus * .22 * rim;
   float a = uBody * (1.0 - uDim);
   c *= mix(1.0, .16, uDim) * uFade * uGlow;
   gl_FragColor = vec4(c, a * uFade);
@@ -49,10 +49,11 @@ void main() {
 
 // body : opacité ; rim : contour ; fill : relief ; power : finesse du contour ; lines : courbes de niveau
 const LOOK = {
-  organe: { uBody: 0.9, uRim: 1.05, uFill: 0.3, uPower: 2.2, uLines: 0.1, order: 0 },
-  os:     { uBody: 0.0, uRim: 0.5, uFill: 0.085, uPower: 1.7, uLines: 0.0, order: 2 },
+  organe: { uBody: 0.94, uRim: 0.8, uFill: 0.26, uPower: 2.4, uLines: 0.05, order: 0 },
+  respiratoire: { uBody: 0.3, uRim: 0.55, uFill: 0.1, uPower: 1.9, uLines: 0.05, order: 1 }, // translucide : on voit le cœur
+  os:     { uBody: 0.0, uRim: 0.36, uFill: 0.03, uPower: 2.0, uLines: 0.0, order: 2 },
   muscle: { uBody: 0.0, uRim: 0.16, uFill: 0.015, uPower: 2.2, uLines: 0.1, order: 3 },
-  peau:   { uBody: 0.0, uRim: 0.34, uFill: 0.0, uPower: 2.6, uLines: 0.1, order: 4 },
+  peau:   { uBody: 0.0, uRim: 0.3, uFill: 0.0, uPower: 3.0, uLines: 0.05, order: 4 },
 };
 
 export function makeMaterial(system, color) {

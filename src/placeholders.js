@@ -66,3 +66,17 @@ export function buildPlaceholders() {
   ]));
   return parts;
 }
+
+// Reins factices en forme de haricot, placés d'après une vertèbre lombaire (illisibles sur le CT).
+export function buildKidneys(l2) {
+  return [1, -1].map((s) => {
+    const g = new THREE.SphereGeometry(1, 40, 28), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), hilum = Math.max(0, -x) * Math.exp(-y * y * 7) * 0.75; // creux côté colonne
+      p.setXYZ(i, (x + hilum + 0.22 * (1 - y * y) - 0.1) * 0.029, y * 0.056, p.getZ(i) * 0.024);
+    }
+    if (s < 0) { g.scale(-1, 1, 1); g.index.array.reverse(); }
+    g.rotateZ(s * 0.2); g.translate(l2.x + s * 0.066, l2.y + (s > 0 ? 0.022 : 0.006), l2.z - 0.012); g.computeVertexNormals();
+    return { id: s > 0 ? 'kidney_left' : 'kidney_right', system: 'urinaire', geometry: g, placeholder: true };
+  });
+}

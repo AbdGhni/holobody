@@ -15,3 +15,12 @@
 | 11 | Geste bonus : deux pincements = zoom | Sans lui, il faudrait revenir à la souris pour s'approcher. |
 | 12 | Modèle de mains (7,8 Mo) et WASM hors Git, installés par `npm run setup` (lancé automatiquement avant dev et build) | Règle « aucun gros fichier dans Git ». |
 | 13 | Le réticule utilise 70 % du champ de la caméra | On atteint les bords de l'écran sans que la main sorte du cadre. |
+| 14 | CT : **Visible Human Project (homme)**, volume corps entier recousu, 0,9375 mm, NCI Imaging Data Commons | Seul CT public trouvé allant de la tête aux pieds. CC BY 4.0. Zenodo et TCIA étaient bloqués par le réseau de la session, le bucket S3 public d'IDC était accessible. |
+| 15 | TotalSegmentator 1,5 mm (pas le mode rapide), 5 modèles, tête + tronc, sur CPU | Meilleure finesse. Les os des membres sont extraits par seuillage : la tâche dédiée exige une licence à part. |
+| 16 | Déstriage + recalage de +45 HU avant de segmenter organes et vaisseaux | Corps scanné congelé, fortes stries. La rate passe de 160 à 255 mL. |
+| 17 | Reins **factices** | Indiscernables sur ce CT, même à l'œil. Le modèle ne trouvait que des fragments. Signalé dans le panneau. |
+| 18 | Coudes et bord externe des bras **reconstruits** | Hors du champ du scanner. Signalé dans le panneau. |
+| 19 | Visage lissé et bassin neutralisé sur la silhouette | Le donneur ne doit pas être reconnaissable ; c'est une démo de portfolio. |
+| 20 | Statistiques d'usage de TotalSegmentator désactivées | Pas de télémétrie. |
+| 21 | L'export compare chaque maillage à son masque (position, volume) | Un bug de concurrence avait échangé des maillages : le « cœur » était une artère. |
+| 22 | Maillages (1,8 Mo) et coupes (1,2 Mo) versionnés ; DICOM, NIfTI et poids exclus | L'app marche dès le clone, sans refaire la segmentation. |

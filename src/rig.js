@@ -30,7 +30,7 @@ export class Rig {
     this.now.pitch += (this.goal.pitch - this.now.pitch) * k;
     this.now.dist += (this.goal.dist - this.now.dist) * kz;
     this.now.y += (this.goal.y - this.now.y) * kz;
-    const { yaw, pitch, dist, y } = this.now;
+    const { yaw, pitch, y } = this.now, dist = this.now.dist * (1 + 0.12 * (this.open ?? 0)); // recule un peu quand le corps s'ouvre
     this.pivot.rotation.y = yaw;
     this.camera.position.set(0, y + Math.sin(pitch) * dist, Math.cos(pitch) * dist);
     this.camera.lookAt(0, y, 0);

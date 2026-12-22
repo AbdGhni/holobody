@@ -12,7 +12,12 @@ import { makePost } from './post.js';
 import { GestureEngine } from './gestures.js';
 import { HandCamera } from './camera.js';
 import { HandsView } from './hands-view.js';
+import { loadBody } from './load-body.js';
+import { Slices, makeSlicePlane } from './slices.js';
+import { Panel } from './panel.js';
+import { Tour } from './tour.js';
 
+const clock = { t: 0, boot: 0 };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = document.querySelector('#view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -22,21 +27,45 @@ const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 30);
 const post = makePost(renderer, scene, camera);
 
 const pivot = new THREE.Group(); const stage = makeStage(); scene.add(stage, makeDust(900), pivot);
+const $ = (q) => document.querySelector(q);
 const body = new Body(); pivot.add(body.root);
 const rig = new Rig(camera, pivot); rig.autoSpin = !calm;
-let surface;
+let surface, slicePlane;
+
+const panel = new Panel($('#panel'), { onClose: () => { body.select(null); canvas.focus(); }, onSlice: () => { slicePlane.userData.tex.needsUpdate = true; } });
+const list = $('#organ-list');
+list.onchange = () => body.select(body.groups.get(list.value));
+body.onSelect = (g) => {
+  panel.open(g); list.value = g?.id ?? ''; rig.idle = 0;
+  if (g) { const c = body.worldCenter(g); rig.focus(c.y, Math.min(rig.goal.dist, Math.max(1.25, Math.min(3.2, g.span * 3.4)))); rig.goal.pitch = Math.max(rig.goal.pitch, 0.24); }
+};
 function setBody(defs) {
   body.load(defs);
   if (surface) { pivot.remove(surface); surface.geometry.dispose(); surface.material.dispose(); }
   surface = makeSurfaceParticles(body.byId.get('skin').geometry, 11000); pivot.add(surface);
+  list.length = 1;
+  for (const g of [...body.groups.values()].filter((g) => g.system !== 'peau').sort((x, y) => x.name.localeCompare(y.name, 'fr'))) list.add(new Option(g.name, g.id));
 }
-setBody(buildPlaceholders());
+// Vrais maillages si possible, organes factices sinon.
+const ready = (async () => {
+  try {
+    if (new URLSearchParams(location.search).has('factice')) throw new Error('mode factice demandé');
+    const { meta, defs } = await loadBody(); setBody(defs);
+    const slices = new Slices(meta); panel.setSlices(slices); slicePlane = makeSlicePlane(slices); pivot.add(slicePlane);
+    $('#source').textContent = 'Scanner réel : Visible Human Project, NLM (CC BY 4.0)';
+  } catch (e) { console.info('HoloBody : organes factices,', e.message); setBody(buildPlaceholders()); $('#source').textContent = 'Organes factices : maillages du scanner non chargés'; }
+  clock.boot = calm ? 9 : 0;
+})();
 attachMouse(canvas, { rig, body, camera });
-
-const $ = (q) => document.querySelector(q);
 const btn = $('#btn-explode');
 btn.onclick = () => body.setExplode(body.explodeGoal < 0.5 ? 1 : 0);
-$('#btn-reset').onclick = () => { rig.home(); body.select(null); body.setExplode(0); };
+$('#btn-reset').onclick = () => { body.select(null); body.setExplode(0); rig.home(); };
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') return body.select(null);
+  if (/INPUT|SELECT|BUTTON/.test(e.target.tagName) || e.ctrlKey || e.metaKey) return;
+  const act = { ArrowLeft: () => rig.rotate(-0.12, 0), ArrowRight: () => rig.rotate(0.12, 0), ArrowUp: () => rig.zoom(0.92), ArrowDown: () => rig.zoom(1.08), e: () => btn.click(), r: () => $('#btn-reset').click(), d: () => $('#btn-tour').click(), h: () => document.body.classList.toggle('clean') }[e.key];
+  if (act) { act(); e.preventDefault(); }
+});
 
 // --- Gestes ---
 const engine = new GestureEngine(); const handsView = new HandsView($('#hands'));
@@ -78,8 +107,11 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 
+const tour = new Tour({ rig, body, clock });
+$('#btn-tour').onclick = () => (tour.active ? tour.stop() : tour.start());
+canvas.addEventListener('pointerdown', () => tour.stop());
+let shift = 0;
 // Le corps s'assemble des pieds à la tête, puis un scan passe toutes les 9 s.
-const clock = { t: 0, boot: calm ? 9 : 0 };
 let last = performance.now();
 renderer.setAnimationLoop((t) => {
   const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t; clock.t += dt; clock.boot += dt;
@@ -91,6 +123,13 @@ renderer.setAnimationLoop((t) => {
   post.finish.uniforms.uTime.value = clock.t % 100;
   btn.setAttribute('aria-pressed', body.explodeGoal > 0.5);
   if (cam.active || handsView.dirty) handsView.draw(performance.now() - hand.at < 400 ? hand.ev : null, cam.aspect, hand.cursor, hand.p, dt);
-  rig.update(dt); body.update(dt); post.composer.render(dt);
+  // le panneau ouvert décale le corps vers la gauche
+  const want = body.selected && innerWidth > 860 ? 175 : 0; shift += (want - shift) * (1 - Math.exp(-dt * 5));
+  if (Math.abs(shift) > 0.5) camera.setViewOffset(innerWidth, innerHeight, shift, 0, innerWidth, innerHeight); else if (camera.view?.enabled) camera.clearViewOffset();
+  if (slicePlane) {
+    const on = panel.index != null ? 1 - body.explode : 0, u = slicePlane.material.uniforms.a; u.value += (on * 0.8 - u.value) * (1 - Math.exp(-dt * 6));
+    slicePlane.visible = u.value > 0.01; if (panel.index != null) slicePlane.position.y += (panel.slices.yOf(panel.index) - slicePlane.position.y) * (1 - Math.exp(-dt * 12));
+  }
+  tour.update(dt); rig.open = body.explode; rig.update(dt); body.update(dt); post.composer.render(dt);
 });
-window.holobody = { onHands, cam, hand, engine, rig, body, renderer, clock, shared, post };
+window.holobody = { ready, tour, panel, onHands, cam, hand, engine, rig, body, renderer, clock, shared, post };

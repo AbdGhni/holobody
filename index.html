@@ -24,8 +24,26 @@
     <p id="camera-note">L'image de la caméra reste dans votre navigateur.</p>
   </section>
   <p id="disclaimer">Démo, pas un outil de diagnostic</p>
+  <aside id="panel" aria-label="Organe sélectionné" inert>
+    <button id="panel-close" aria-label="Fermer le panneau">Fermer</button>
+    <h2></h2>
+    <p id="panel-system"></p>
+    <p id="panel-text"></p>
+    <dl>
+      <div><dt>Volume mesuré</dt><dd id="panel-volume"></dd></div>
+      <div><dt>Dimensions H × L × P</dt><dd id="panel-size"></dd></div>
+    </dl>
+    <p id="panel-note"></p>
+    <figure id="slice">
+      <div id="slice-view"></div>
+      <input id="slice-range" type="range" step="1" aria-label="Hauteur de la coupe">
+      <figcaption id="slice-pos"></figcaption>
+    </figure>
+  </aside>
   <nav id="tools" aria-label="Commandes">
+    <select id="organ-list" aria-label="Choisir un organe"><option value="">Choisir un organe</option></select>
     <button id="btn-explode" aria-pressed="false">Éclater</button>
+    <button id="btn-tour">Démo 20 s</button>
     <button id="btn-reset">Recentrer</button>
   </nav>
   <script type="module" src="/src/main.js"></script>

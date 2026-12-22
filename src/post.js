@@ -8,7 +8,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 export function makePost(renderer, scene, camera) {
   const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 });
   const composer = new EffectComposer(renderer, rt);
-  const bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), 0.55, 0.55, 0.28);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), 0.42, 0.5, 0.42);
   const finish = new ShaderPass({
     uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uAspect: { value: 1 }, uGlitch: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
