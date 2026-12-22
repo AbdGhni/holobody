@@ -65,7 +65,7 @@ export function makeSurfaceParticles(geometry, count) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('rnd', new THREE.BufferAttribute(rnd, 1));
   const m = new THREE.ShaderMaterial({ ...additive, uniforms: { ...shared, uPx: pixel }, fragmentShader: pointFrag, vertexShader: /* glsl */`
-    attribute float rnd; uniform float uTime, uScan, uReveal, uExplode, uPx; varying float vA; varying vec3 vC;
+    attribute float rnd; uniform float uTime, uScan, uReveal, uExplode, uCalm, uPx; varying float vA; varying vec3 vC;
     void main() {
       vec3 q = position; float d = q.y - uScan;
       float hit = exp(-d * d * 1400.0);
@@ -76,7 +76,7 @@ export function makeSurfaceParticles(geometry, count) {
       vec4 mv = modelViewMatrix * vec4(q, 1.0); gl_Position = projectionMatrix * mv;
       float tw = pow(.5 + .5 * sin(uTime * (1.0 + rnd * 2.0) + rnd * 90.0), 3.0);
       float size = .0022 + .0018 * tw + .003 * hit; ${glPoint}
-      vA = (.1 + .4 * tw + hit * .9) * (1.0 - uExplode * .55) * smoothstep(-.6, -.2, edge) * (1.0 + fly);
+      vA = (.1 + .4 * tw + hit * .9) * (1.0 - uExplode * .55) * (1.0 - uCalm * .7) * smoothstep(-.6, -.2, edge) * (1.0 + fly);
       vC = mix(vec3(.16, .7, 1.0), vec3(.85, .98, 1.0), max(hit, tw * .4));
     }` });
   const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 5; return pts;

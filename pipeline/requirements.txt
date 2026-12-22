@@ -1,0 +1,12 @@
+TotalSegmentator==2.18.0
+torch==2.8.0
+torchvision==0.23.0
+pydicom==3.0.2
+nibabel==5.5.0
+numpy==2.5.5
+scipy==1.18.1
+scikit-image==0.26.0
+trimesh==5.2.6
+fast-simplification==0.2.0
+connected-components-3d==4.1.1
+Pillow==13.0.0

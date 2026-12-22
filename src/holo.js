@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 export const shared = {
-  uTime: { value: 0 }, uScan: { value: -1 }, uReveal: { value: 3 }, uExplode: { value: 0 }, uGlow: { value: 1 },
+  uTime: { value: 0 }, uScan: { value: -1 }, uReveal: { value: 3 }, uExplode: { value: 0 }, uGlow: { value: 1 }, uCalm: { value: 0 },
 };
 
 const vertex = /* glsl */`

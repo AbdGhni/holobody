@@ -100,7 +100,7 @@ for s in ("left", "right"):
     del bone, trunk, fem, hum, near, leg, arm, m, h
 
 # --- bras tronqués par le champ du scanner : complétés par un disque centré sur l'os (RECONSTRUCTION) ---
-P = 44
+P = 70
 skin = np.pad(soft, ((P, P), (0, 0), (0, 0))); lab = np.pad(lab, ((P, P), (0, 0), (0, 0)))
 
 def tube(pts, radii, value):                             # tube interpolé le long d'une courbe de Bézier
@@ -129,21 +129,24 @@ yy2, xx2 = np.meshgrid(np.arange(Y), np.arange(X + 2 * P))
 bx = slice(None)
 for s in ("left", "right"):
     armb = np.isin(lab, [ID[f"humerus_{s}"]] + [k for k, v in names.items() if v == f"forearm_{s}"])
-    k0, k1 = cut[s][0] - 30, int(Z * .855); edge = X + P - 1 if s == "right" else P
-    ks, cx, cy, r, tr = [], [], [], [], []
-    for k in range(k0, k1):
-        q = np.argwhere(armb[:, :, k]); col = soft[:, :, k]
-        if len(q) < 12: continue
-        c = q.mean(0); xi = int(np.clip(c[0] - P, 4, X - 5)); yy = np.where(col[xi])[0]
-        inner = col[max(0, xi - 5):xi + 6].any(0); cc1, n1 = ndi.label(inner); l = cc1[int(np.clip(c[1], 0, Y - 1))]
-        if not l: continue
-        yy = np.where(cc1 == l)[0]; ks.append(k); cx.append(c[0]); cy.append((yy.max() + yy.min()) / 2); r.append(min((yy.max() - yy.min()) / 2, 60))
-        rim = col[-12:-6] if s == "right" else col[6:12]; tr.append(float(rim.any(0).sum() > 14))   # vraiment tronqué ici ?
-    ks = np.array(ks); g = lambda a: ndi.gaussian_filter1d(ndi.median_filter(np.array(a), 31), 14)
-    cx, cy, r, tr = g(cx), g(cy), g(r), g(tr); print("bras complété", s, len(ks), "coupes, rayon mm", round(float(np.median(r)) * .94))
-    for a, b, c, w, z in zip(cx, cy, r, tr, ks):              # ne complète que hors champ, avec un fondu aux extrémités
-        reach = 60 * w; out = ((xx2 > edge - 8) & (xx2 < edge + reach)) if s == "right" else ((xx2 < edge + 8) & (xx2 > edge - reach))
-        skin[:, :, z] |= out & ((xx2 - a) ** 2 + (yy2 - b) ** 2 < c * c)
+    k0, k1 = cut[s][0] - 40, int(Z * .855); edge = X + P - 1 if s == "right" else P
+    ks = np.arange(k0, k1); sg = 1 if s == "right" else -1; bone_x, yc, ry = [np.full(len(ks), np.nan) for _ in range(3)]
+    for j, k in enumerate(ks):
+        q = np.where(armb[:, :, k])[0]
+        if len(q) > 12: bone_x[j] = q.mean()
+        col = soft[:, :, k]; rim = col[-16:-7].sum(0) > 4 if s == "right" else col[7:16].sum(0) > 4
+        l, n = ndi.label(rim)
+        if n:
+            yy = np.where(l == np.argmax(np.bincount(l.ravel())[1:]) + 1)[0]
+            if len(yy) > 10: yc[j], ry[j] = (yy[0] + yy[-1]) / 2, (yy[-1] - yy[0] + 1) / 2
+    fill = lambda v: np.interp(ks, ks[~np.isnan(v)], v[~np.isnan(v)])
+    g = lambda v, m=21, sm=10: ndi.gaussian_filter1d(ndi.median_filter(v, m), sm)
+    bone_x, yc = g(fill(bone_x)), g(fill(yc)); ry = g(np.nan_to_num(ry)); lim = edge - 8 * sg
+    reach = np.maximum(0, (bone_x - lim) * sg + 40) * np.clip(ry / 25, 0, 1); reach = ndi.gaussian_filter1d(reach, 8)
+    print("bras complété", s, int((ry > 8).sum()), "coupes, ajout max mm", round(float(reach.max()) * .94))
+    for z, c, h, w in zip(ks, yc, ry, reach):            # demi-ellipse posée sur la section visible au bord du champ
+        if h < 6 or w < 2: continue
+        dx = (xx2 - lim) * sg; skin[:, :, z] |= (dx >= 0) & ((dx / w) ** 2 + ((yy2 - c) / h) ** 2 < 1)
     side = (slice(X + P - 60, None) if s == "right" else slice(0, P + 60), slice(None), slice(k0 - 30, k1 + 40))
     q = ndi.gaussian_filter(skin[side].astype(np.float32), (6, 5, 9)) > .5
     w = np.zeros(q.shape, bool); w[(slice(14, None) if s == "right" else slice(0, -14)), :, 14:-14] = True

@@ -24,3 +24,6 @@
 | 20 | Statistiques d'usage de TotalSegmentator désactivées | Pas de télémétrie. |
 | 21 | L'export compare chaque maillage à son masque (position, volume) | Un bug de concurrence avait échangé des maillages : le « cœur » était une artère. |
 | 22 | Maillages (1,8 Mo) et coupes (1,2 Mo) versionnés ; DICOM, NIfTI et poids exclus | L'app marche dès le clone, sans refaire la segmentation. |
+| 23 | Résolution interne adaptative (jusqu'à 50 %) plutôt que des niveaux de détail | Le coût est dans les pixels, pas dans les 371 000 triangles. |
+| 24 | Démo automatique de 20 s (touche D) | Pour les visiteurs sans webcam, et plan B pour la vidéo. |
+| 25 | Le scan s'arrête quand un organe est sélectionné | Il détournait l'œil de l'organe et de sa coupe. |

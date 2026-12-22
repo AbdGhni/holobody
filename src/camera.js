@@ -21,7 +21,7 @@ export class HandCamera {
         const q = new URLSearchParams(location.search);
         this.worker.postMessage({ type: 'init', base: new URL('mediapipe', document.baseURI).href, delegate: q.get('delegate') ?? 'GPU' });
       });
-    } catch (e) { this.stop(); throw new Error(REASONS[e.name] ?? e.message); }
+    } catch (e) { this.stop(); throw new Error(REASONS[e.name] ?? (e.name === 'Error' ? e.message : 'La caméra n\'a pas pu démarrer dans ce navigateur. La souris reste disponible.')); }
     this.worker.onmessage = ({ data }) => {
       this.busy = false; if (data.type === 'error') return console.warn(data.message);
       this.stats.ms += (data.ms - this.stats.ms) * 0.1; this.stats.n++;

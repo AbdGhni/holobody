@@ -64,7 +64,7 @@ $('#btn-reset').onclick = () => { body.select(null); body.setExplode(0); rig.hom
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') return body.select(null);
   if (/INPUT|SELECT|BUTTON/.test(e.target.tagName) || e.ctrlKey || e.metaKey) return;
-  const act = { ArrowLeft: () => rig.rotate(-0.12, 0), ArrowRight: () => rig.rotate(0.12, 0), ArrowUp: () => rig.zoom(0.92), ArrowDown: () => rig.zoom(1.08), e: () => btn.click(), r: () => $('#btn-reset').click(), d: () => $('#btn-tour').click(), h: () => document.body.classList.toggle('clean') }[e.key];
+  const act = { ArrowLeft: () => rig.rotate(-0.12, 0), ArrowRight: () => rig.rotate(0.12, 0), ArrowUp: () => rig.zoom(0.92), ArrowDown: () => rig.zoom(1.08), e: () => btn.click(), r: () => $('#btn-reset').click(), d: () => $('#btn-tour').click(), a: () => { clock.boot = 0; }, h: () => document.body.classList.toggle('clean') }[e.key];
   if (act) { act(); e.preventDefault(); }
 });
 
@@ -82,7 +82,8 @@ function onHands(hands, t) {
   if (ev.cursor) {
     hand.cursor = ev.cursor; rig.idle = 0; rig.vel *= 0.5;
     body.hovered = body.pick(new THREE.Vector2(ev.cursor.x * 2 - 1, 1 - ev.cursor.y * 2), camera);
-    const d = engine.dwell(body.hovered === body.selected ? null : body.hovered?.id, t); hand.p = d.p;
+    // viser le vide désélectionne
+    const d = engine.dwell(body.hovered === body.selected ? null : body.hovered?.id ?? 'vide', t); hand.p = d.p;
     if (d.click) body.select(body.hovered);
   } else if (ev.mode !== 'point') { if (hand.cursor) body.hovered = null; hand.cursor = null; hand.p = 0; }
   $('#gesture-now').textContent = ev.mode === 'spread' ? `Éclatement ${Math.round(body.explodeGoal * 100)} %` : LABEL[ev.mode];
@@ -118,12 +119,15 @@ let shift = 0, shiftY = 0;
 let last = performance.now();
 renderer.setAnimationLoop((t) => {
   quality.sample(t - last);
-  const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t; clock.t += dt; clock.boot += dt;
+  const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t; step(dt, true);
+});
+function step(dt, draw) {
+  clock.t += dt; clock.boot += dt;
   const b = Math.min(1, clock.boot / 3.4);
   shared.uTime.value = clock.t;
   shared.uReveal.value = b < 1 ? -0.1 + 2.15 * b * b * (3 - 2 * b) : 9;
-  const s = calm ? 9 : ((clock.boot + 4) % 9) / 4.2; shared.uScan.value = b < 1 || s > 1 ? -9 : 2.0 - 2.1 * (0.5 - 0.5 * Math.cos(Math.PI * s));
-  shared.uExplode.value = body.explode; stage.userData.sheet.position.y = shared.uScan.value;
+  const s = calm ? 9 : ((clock.boot + 4) % 9) / 4.2; shared.uScan.value = b < 1 || s > 1 || body.selected ? -9 : 2.0 - 2.1 * (0.5 - 0.5 * Math.cos(Math.PI * s));
+  shared.uExplode.value = body.explode; shared.uCalm.value += ((body.selected ? 1 : 0) - shared.uCalm.value) * (1 - Math.exp(-dt * 5)); stage.userData.sheet.position.y = shared.uScan.value;
   post.finish.uniforms.uTime.value = clock.t % 100;
   btn.setAttribute('aria-pressed', body.explodeGoal > 0.5);
   if (cam.active || handsView.dirty) handsView.draw(performance.now() - hand.at < 400 ? hand.ev : null, cam.aspect, hand.cursor, hand.p, dt);
@@ -135,7 +139,7 @@ renderer.setAnimationLoop((t) => {
     const on = panel.index != null ? 1 - body.explode : 0, u = slicePlane.material.uniforms.a; u.value += (on * 0.8 - u.value) * (1 - Math.exp(-dt * 6));
     slicePlane.visible = u.value > 0.01; if (panel.index != null) slicePlane.position.y += (panel.slices.yOf(panel.index) - slicePlane.position.y) * (1 - Math.exp(-dt * 12));
   }
-  tour.update(dt); rig.open = body.explode; rig.update(dt); body.update(dt); post.composer.render(dt);
-});
+  tour.update(dt); rig.open = body.explode; rig.update(dt); body.update(dt); if (draw) post.composer.render(dt);
+}
 if (new URLSearchParams(location.search).has('stats')) quality.show(renderer);
-window.holobody = { quality, ready, tour, panel, onHands, cam, hand, engine, rig, body, renderer, clock, shared, post };
+window.holobody = { step, quality, ready, tour, panel, onHands, cam, hand, engine, rig, body, renderer, clock, shared, post };

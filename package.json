@@ -10,7 +10,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "shots": "node tests/shots.mjs",
+    "model": "node scripts/pack-model.mjs",
+    "test:browser": "sh tests/all.sh",
     "test": "node --test tests/unit/*.test.mjs"
   },
   "dependencies": {
