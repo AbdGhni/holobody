@@ -130,7 +130,7 @@ bx = slice(None)
 for s in ("left", "right"):
     armb = np.isin(lab, [ID[f"humerus_{s}"]] + [k for k, v in names.items() if v == f"forearm_{s}"])
     k0, k1 = cut[s][0] - 30, int(Z * .855); edge = X + P - 1 if s == "right" else P
-    ks, cx, cy, r = [], [], [], []
+    ks, cx, cy, r, tr = [], [], [], [], []
     for k in range(k0, k1):
         q = np.argwhere(armb[:, :, k]); col = soft[:, :, k]
         if len(q) < 12: continue
@@ -138,10 +138,11 @@ for s in ("left", "right"):
         inner = col[max(0, xi - 5):xi + 6].any(0); cc1, n1 = ndi.label(inner); l = cc1[int(np.clip(c[1], 0, Y - 1))]
         if not l: continue
         yy = np.where(cc1 == l)[0]; ks.append(k); cx.append(c[0]); cy.append((yy.max() + yy.min()) / 2); r.append(min((yy.max() - yy.min()) / 2, 60))
+        rim = col[-12:-6] if s == "right" else col[6:12]; tr.append(float(rim.any(0).sum() > 14))   # vraiment tronqué ici ?
     ks = np.array(ks); g = lambda a: ndi.gaussian_filter1d(ndi.median_filter(np.array(a), 31), 14)
-    cx, cy, r = g(cx), g(cy), g(r); print("bras complété", s, len(ks), "coupes, rayon mm", round(float(np.median(r)) * .94))
-    for a, b, c, z in zip(cx, cy, r, ks):
-        out = (xx2 > edge - 8) if s == "right" else (xx2 < edge + 8)     # ne complète que hors champ
+    cx, cy, r, tr = g(cx), g(cy), g(r), g(tr); print("bras complété", s, len(ks), "coupes, rayon mm", round(float(np.median(r)) * .94))
+    for a, b, c, w, z in zip(cx, cy, r, tr, ks):              # ne complète que hors champ, avec un fondu aux extrémités
+        reach = 60 * w; out = ((xx2 > edge - 8) & (xx2 < edge + reach)) if s == "right" else ((xx2 < edge + 8) & (xx2 > edge - reach))
         skin[:, :, z] |= out & ((xx2 - a) ** 2 + (yy2 - b) ** 2 < c * c)
     side = (slice(X + P - 60, None) if s == "right" else slice(0, P + 60), slice(None), slice(k0 - 30, k1 + 40))
     q = ndi.gaussian_filter(skin[side].astype(np.float32), (6, 5, 9)) > .5

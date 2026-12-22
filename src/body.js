@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { SYSTEMS, GROUPS, TINT } from './anatomy.js';
 import { makeMaterial } from './holo.js';
+import { MeshBVH, acceleratedRaycast } from 'three-mesh-bvh';
 
 const AXIS = new THREE.Vector3(0, 0, -0.03);
 const ease = (t) => t * t * (3 - 2 * t);
@@ -12,7 +13,7 @@ export class Body {
     this.parts = []; this.byId = new Map();
     this.explodeGoal = 0; this.explode = 0;
     this.hovered = null; this.selected = null;
-    this.ray = new THREE.Raycaster();
+    this.ray = new THREE.Raycaster(); this.ray.firstHitOnly = true;
   }
   load(defs) {
     for (const p of this.parts) { this.root.remove(p.mesh); p.mesh.geometry.dispose(); p.mesh.material.dispose(); }
@@ -22,10 +23,11 @@ export class Body {
       const mesh = new THREE.Mesh(g, makeMaterial(d.system, new THREE.Color(color)));
       const center = g.boundingBox.getCenter(new THREE.Vector3());
       const part = { ...d, mesh, center, color, offset: explodeOffset(d, center), focus: 0, dim: 0 };
-      mesh.userData.part = part; mesh.renderOrder = mesh.material.userData.order; mesh.frustumCulled = d.system !== 'peau';
+      mesh.userData.part = part; if (d.system !== 'peau') { g.boundsTree = new MeshBVH(g, { indirect: true }); mesh.raycast = acceleratedRaycast; } mesh.renderOrder = mesh.material.userData.order; mesh.frustumCulled = d.system !== 'peau';
       this.root.add(mesh); return part;
     });
     this.byId = new Map(this.parts.map((p) => [p.id, p]));
+    this.targets = this.parts.filter((p) => p.system !== 'peau').map((p) => p.mesh);
     // Un groupe = une unité sélectionnable (24 côtes = « Cage thoracique »).
     this.groups = new Map();
     for (const p of this.parts) {
@@ -40,7 +42,7 @@ export class Body {
   select(group) { this.selected = group ?? null; this.onSelect?.(this.selected); }
   pick(ndc, camera) {
     this.ray.setFromCamera(ndc, camera);
-    const hits = this.ray.intersectObjects(this.parts.filter((p) => p.system !== 'peau').map((p) => p.mesh), false);
+    const hits = this.ray.intersectObjects(this.targets, false);
     if (!hits.length) return null;
     // Corps fermé : un organe derrière une côte passe avant la côte. Éclaté : le plus proche gagne.
     if (this.explode < 0.35) hits.sort((a, b) => SYSTEMS[a.object.userData.part.system].pick - SYSTEMS[b.object.userData.part.system].pick || a.distance - b.distance);

@@ -57,12 +57,13 @@ select { max-width: 190px; } select option { background: #04121b; color: var(--i
 @media (max-width: 860px) {
   #brand { top: 16px; left: 16px; } #brand p { font-size: 12px; }
   #tools { top: auto; bottom: 62px; left: 16px; right: 16px; } #tools select { flex: 1; min-width: 0; }
-  #disclaimer { bottom: 16px; font-size: 13px; }
+  #disclaimer { bottom: 16px; font-size: 13px; z-index: 3; transition: none; } body:has(#panel.open) #disclaimer { bottom: auto; top: 90px; left: 16px; translate: 0; }
   #gesture { left: 16px; bottom: 116px; } #gesture-help, #camera-note:not(.error) { display: none; }
-  #panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 56vh; border-radius: 0; translate: 0 24px; z-index: 2; }
+  #panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 54vh; background: rgb(4 16 24 / .94); border-radius: 0; translate: 0 24px; z-index: 2; }
   #slice-view { max-width: 340px; margin-inline: auto; }
 }
 @media (max-height: 640px) and (min-width: 861px) { #gesture-help { display: none; } #panel { max-height: calc(100vh - 150px); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 /* touche H : image propre pour filmer ; la mention reste toujours visible */
 body.clean #tools, body.clean #gesture, body.clean #source { display: none; }
+#stats { position: fixed; top: 6px; left: 50%; translate: -50%; font: 500 12px var(--mono); color: var(--beam); }

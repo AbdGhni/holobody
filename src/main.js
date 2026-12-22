@@ -16,6 +16,7 @@ import { loadBody } from './load-body.js';
 import { Slices, makeSlicePlane } from './slices.js';
 import { Panel } from './panel.js';
 import { Tour } from './tour.js';
+import { Quality } from './quality.js';
 
 const clock = { t: 0, boot: 0 };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -99,8 +100,10 @@ camBtn.onclick = async () => {
   camBtn.disabled = false;
 };
 
+// Qualité adaptative : si le GPU ne suit pas, on baisse la résolution interne par paliers.
+const quality = new Quality(() => resize());
 function resize() {
-  const pr = Math.min(devicePixelRatio, 2);
+  const pr = Math.min(devicePixelRatio, 2) * quality.scale;
   renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); post.resize(innerWidth, innerHeight, pr);
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); pixel.value = innerHeight * pr / 2;
   handsView.resize(innerWidth, innerHeight, pr);
@@ -110,10 +113,11 @@ addEventListener('resize', resize); resize();
 const tour = new Tour({ rig, body, clock });
 $('#btn-tour').onclick = () => (tour.active ? tour.stop() : tour.start());
 canvas.addEventListener('pointerdown', () => tour.stop());
-let shift = 0;
+let shift = 0, shiftY = 0;
 // Le corps s'assemble des pieds à la tête, puis un scan passe toutes les 9 s.
 let last = performance.now();
 renderer.setAnimationLoop((t) => {
+  quality.sample(t - last);
   const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t; clock.t += dt; clock.boot += dt;
   const b = Math.min(1, clock.boot / 3.4);
   shared.uTime.value = clock.t;
@@ -125,11 +129,13 @@ renderer.setAnimationLoop((t) => {
   if (cam.active || handsView.dirty) handsView.draw(performance.now() - hand.at < 400 ? hand.ev : null, cam.aspect, hand.cursor, hand.p, dt);
   // le panneau ouvert décale le corps vers la gauche
   const want = body.selected && innerWidth > 860 ? 175 : 0; shift += (want - shift) * (1 - Math.exp(-dt * 5));
-  if (Math.abs(shift) > 0.5) camera.setViewOffset(innerWidth, innerHeight, shift, 0, innerWidth, innerHeight); else if (camera.view?.enabled) camera.clearViewOffset();
+  const wantY = body.selected && innerWidth <= 860 ? innerHeight * 0.24 : 0; shiftY += (wantY - shiftY) * (1 - Math.exp(-dt * 5));
+  if (Math.abs(shift) > 0.5 || shiftY > 0.5) camera.setViewOffset(innerWidth, innerHeight, shift, shiftY, innerWidth, innerHeight); else if (camera.view?.enabled) camera.clearViewOffset();
   if (slicePlane) {
     const on = panel.index != null ? 1 - body.explode : 0, u = slicePlane.material.uniforms.a; u.value += (on * 0.8 - u.value) * (1 - Math.exp(-dt * 6));
     slicePlane.visible = u.value > 0.01; if (panel.index != null) slicePlane.position.y += (panel.slices.yOf(panel.index) - slicePlane.position.y) * (1 - Math.exp(-dt * 12));
   }
   tour.update(dt); rig.open = body.explode; rig.update(dt); body.update(dt); post.composer.render(dt);
 });
-window.holobody = { ready, tour, panel, onHands, cam, hand, engine, rig, body, renderer, clock, shared, post };
+if (new URLSearchParams(location.search).has('stats')) quality.show(renderer);
+window.holobody = { quality, ready, tour, panel, onHands, cam, hand, engine, rig, body, renderer, clock, shared, post };
