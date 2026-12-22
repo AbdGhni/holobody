@@ -27,3 +27,4 @@
 | 23 | Résolution interne adaptative (jusqu'à 50 %) plutôt que des niveaux de détail | Le coût est dans les pixels, pas dans les 371 000 triangles. |
 | 24 | Démo automatique de 20 s (touche D) | Pour les visiteurs sans webcam, et plan B pour la vidéo. |
 | 25 | Le scan s'arrête quand un organe est sélectionné | Il détournait l'œil de l'organe et de sa coupe. |
+| 26 | Version application : artifact Claude privé, avec webcam et installation de bureau | S'ouvre sans terminal. Pour un portfolio public, préférer un hébergement statique de `dist/` : sur un lien public Claude, les visiteurs ne reçoivent ni le modèle 3D ni le modèle de mains. |

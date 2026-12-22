@@ -67,3 +67,4 @@ select { max-width: 190px; } select option { background: #04121b; color: var(--i
 /* touche H : image propre pour filmer ; la mention reste toujours visible */
 body.clean #tools, body.clean #gesture, body.clean #source { display: none; }
 #stats { position: fixed; top: 6px; left: 50%; translate: -50%; font: 500 12px var(--mono); color: var(--beam); }
+[hidden] { display: none !important; }

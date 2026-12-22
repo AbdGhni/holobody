@@ -143,3 +143,10 @@ function step(dt, draw) {
 }
 if (new URLSearchParams(location.search).has('stats')) quality.show(renderer);
 window.holobody = { step, quality, ready, tour, panel, onHands, cam, hand, engine, rig, body, renderer, clock, shared, post };
+
+// Publiée comme artifact Claude, la page peut s'installer en application de bureau. Ailleurs : bouton masqué.
+(async () => {
+  const install = (await window.claude?.use?.('desktop'))?.install; if (!install) return;
+  const b = $('#btn-install'), sync = async () => { b.hidden = (await install.state()) !== 'available'; };
+  b.onclick = async () => { try { await install.request(); } finally { sync(); } }; await sync();
+})().catch(() => {});

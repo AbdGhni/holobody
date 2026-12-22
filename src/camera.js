@@ -1,6 +1,6 @@
 // Webcam -> worker. L'image reste dans le navigateur : rien n'est envoyé ni enregistré.
 const REASONS = {
-  NotAllowedError: 'Accès à la caméra refusé. Autorisez-la dans la barre d\'adresse, puis réessayez.',
+  NotAllowedError: 'Caméra refusée ou indisponible ici. Autorisez-la, puis réessayez, ou ouvrez HoloBody dans Chrome sur un ordinateur.',
   NotFoundError: 'Aucune caméra détectée. La souris pilote tout aussi bien le corps.',
   NotReadableError: 'La caméra est utilisée par une autre application. Fermez-la, puis réessayez.',
 };

@@ -5,7 +5,8 @@ let det;
 async function init({ base, delegate }) {
   const files = await FilesetResolver.forVisionTasks(base, true);
   const head = await fetch(base + '/hand_landmarker.task', { method: 'HEAD' }).catch(() => null);
-  const local = head?.ok && !/html/.test(head.headers.get('content-type') ?? '');
+  // en ligne seulement si le fichier local manque vraiment (404, ou page HTML renvoyée à sa place)
+  const local = !head || (head.status !== 404 && !(head.ok && /html/.test(head.headers.get('content-type') ?? '')));
   const make = (d) => HandLandmarker.createFromOptions(files, {
     baseOptions: { modelAssetPath: local ? base + '/hand_landmarker.task' : REMOTE, delegate: d },
     runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.55, minHandPresenceConfidence: 0.55, minTrackingConfidence: 0.5,
